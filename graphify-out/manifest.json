@@ -30,9 +30,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/mateuscelestino/adbsentinel/AdbSentinelService.kt": {
-    "mtime": 1793801135.3241472,
-    "seen": 1793801221.6948411,
-    "ast_hash": "bbc4430730c3be3606602dfc556acc50",
+    "mtime": 1795108034.222329,
+    "seen": 1795108217.480553,
+    "ast_hash": "be120da324484d154bfde10459cd911a",
     "semantic_hash": ""
   },
   "app/src/main/java/com/mateuscelestino/adbsentinel/AdbSocketTracker.kt": {
@@ -156,9 +156,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/mateuscelestino/adbsentinel/AudioStreamManager.kt": {
-    "mtime": 1793759852.284188,
-    "seen": 1793760161.8645592,
-    "ast_hash": "d0b0a77e05a3e86ab242c86660544f03",
+    "mtime": 1795107953.2152495,
+    "seen": 1795108217.480557,
+    "ast_hash": "e48148f3d292f189682737ceefeb53a2",
     "semantic_hash": ""
   },
   "app/src/main/java/com/mateuscelestino/adbsentinel/SamsungDeXController.kt": {

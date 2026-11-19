@@ -43,6 +43,25 @@ object AudioStreamManager {
     var isSpeakerRunning = false
         private set
 
+    @Volatile
+    var isSpeakerStreaming: Boolean = false
+        private set
+
+    @Volatile
+    var isMicStreaming: Boolean = false
+        private set
+
+    @Volatile
+    var onStreamStateChanged: ((isSpeaker: Boolean, isMic: Boolean) -> Unit)? = null
+
+    private fun updateStreamState(speaker: Boolean? = null, mic: Boolean? = null) {
+        if (speaker != null) isSpeakerStreaming = speaker
+        if (mic != null) isMicStreaming = mic
+        try {
+            onStreamStateChanged?.invoke(isSpeakerStreaming, isMicStreaming)
+        } catch (ignored: Exception) {}
+    }
+
     private var appContext: Context? = null
 
     @Volatile
@@ -410,6 +429,7 @@ object AudioStreamManager {
     @Synchronized
     fun stopMicServer() {
         isMicRunning = false
+        updateStreamState(mic = false)
         try { micServerSocket?.close() } catch (ignored: Exception) {}
         micServerSocket = null
 
@@ -458,6 +478,7 @@ object AudioStreamManager {
 
             record.startRecording()
             acquireStreamingLocks()
+            updateStreamState(mic = true)
 
             val header = "HTTP/1.1 200 OK\r\n" +
                     "Content-Type: audio/wav\r\n" +
@@ -483,6 +504,7 @@ object AudioStreamManager {
         } catch (e: Exception) {
             Log.v(TAG, "Cliente de microfone desconectado: ${e.message}")
         } finally {
+            updateStreamState(mic = false)
             releaseStreamingLocks()
             try {
                 if (activeRecord?.recordingState == AudioRecord.RECORDSTATE_RECORDING) {
@@ -641,6 +663,7 @@ object AudioStreamManager {
 
         fun start() {
             acquireStreamingLocks()
+            updateStreamState(speaker = true)
             // Se houver dados iniciais de áudio recebidos no peek
             if (initialPeekLen > 0) {
                 jitterBuffer.writeBytes(initialPeek, 0, initialPeekLen)
@@ -803,6 +826,7 @@ object AudioStreamManager {
         fun stop() {
             if (!isRunning) return
             isRunning = false
+            updateStreamState(speaker = false)
             releaseStreamingLocks()
             try { socket.close() } catch (ignored: Exception) {}
             playerThread?.interrupt()
@@ -848,6 +872,7 @@ object AudioStreamManager {
     @Synchronized
     fun stopSpeakerServer() {
         isSpeakerRunning = false
+        updateStreamState(speaker = false)
         try { activeSpeakerSession?.stop() } catch (ignored: Exception) {}
         activeSpeakerSession = null
 

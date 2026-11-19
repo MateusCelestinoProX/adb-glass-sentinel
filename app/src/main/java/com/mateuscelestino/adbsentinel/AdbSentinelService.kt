@@ -44,11 +44,18 @@ class AdbSentinelService : Service() {
         SentinelGuardian.start(this)
         restoreGoodLockModules()
 
+        // Registra listener em tempo real para refletir conexões ativas reais de streaming
+        AudioStreamManager.onStreamStateChanged = { speakerStreaming, micStreaming ->
+            if (speakerStreaming) activeResources.add("SPEAKER") else activeResources.remove("SPEAKER")
+            if (micStreaming) activeResources.add("MIC") else activeResources.remove("MIC")
+            updateStatusNotification()
+        }
+
         // Inicializa servidores de áudio de alta performance (prontos para receber conexões instantâneas)
         AudioStreamManager.startSpeakerServer(applicationContext)
         AudioStreamManager.startMicServer(applicationContext)
-        activeResources.add("SPEAKER")
-        activeResources.add("MIC")
+        // activeResources permanece vazio até que um cliente realmente inicie o streaming
+        updateStatusNotification()
     }
 
     private fun restoreGoodLockModules() {
@@ -69,8 +76,9 @@ class AdbSentinelService : Service() {
 
         when (action) {
             null, "", "com.mateuscelestino.adbsentinel.START_SERVERS" -> {
-                startResource("SPEAKER")
-                startResource("MIC")
+                AudioStreamManager.startSpeakerServer(applicationContext)
+                AudioStreamManager.startMicServer(applicationContext)
+                updateStatusNotification()
             }
             ACTION_REQUEST_RESOURCE, ACTION_START_RESOURCE -> {
                 // Inicia imediatamente sem bloquear em caixas de diálogo
@@ -159,7 +167,12 @@ class AdbSentinelService : Service() {
 
     private fun updateStatusNotification() {
         if (activeResources.isEmpty()) {
-            updateNotification("AeroSentinel: Pronto (Caixa de Som & Mic sob demanda)")
+            val isAdbOn = try { AdbSystemController.isWirelessAdbEnabled(this) } catch (e: Exception) { false }
+            if (isAdbOn) {
+                updateNotification("AeroSentinel: Pronto (Aguardando Mac)")
+            } else {
+                updateNotification("AeroSentinel: Em espera (Desconectado)")
+            }
         } else {
             val list = activeResources.joinToString(", ")
             updateNotification("🟢 Áudio Ativo no Mac ($list)")
@@ -313,14 +326,27 @@ class AdbSentinelService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        return NotificationCompat.Builder(this, CHANNEL_ID)
+        val isStreaming = activeResources.isNotEmpty()
+        val builder = NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("AeroSentinel")
             .setContentText(contentText)
             .setSmallIcon(R.drawable.ic_launcher)
             .setContentIntent(pendingIntent)
-            .setOngoing(true)
-            .setPriority(NotificationCompat.PRIORITY_LOW)
-            .build()
+            .setOngoing(isStreaming)
+            .setPriority(if (isStreaming) NotificationCompat.PRIORITY_LOW else NotificationCompat.PRIORITY_MIN)
+
+        if (isStreaming) {
+            val stopIntent = Intent(this, AdbSentinelService::class.java).apply {
+                action = ACTION_STOP_ALL_RESOURCES
+            }
+            val stopPending = PendingIntent.getService(
+                this, 1, stopIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            builder.addAction(android.R.drawable.ic_media_pause, "Desconectar Áudio", stopPending)
+        }
+
+        return builder.build()
     }
 
     private fun updateNotification(text: String) {
@@ -330,6 +356,7 @@ class AdbSentinelService : Service() {
 
     override fun onDestroy() {
         super.onDestroy()
+        AudioStreamManager.onStreamStateChanged = null
         isRunning = false
         serviceScope.cancel()
         SentinelGuardian.stop()
