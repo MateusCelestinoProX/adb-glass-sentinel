@@ -39,7 +39,6 @@ class AdbSentinelService : Service() {
         super.onCreate()
         AdbLogStreamer.initContext(this)
         createNotificationChannels()
-        startForegroundSafely("AeroSentinel: Pronto (Caixa de Som & Mic sob demanda)")
         startMonitoring()
         SentinelGuardian.start(this)
         restoreGoodLockModules()
@@ -54,8 +53,8 @@ class AdbSentinelService : Service() {
         // Inicializa servidores de áudio de alta performance (prontos para receber conexões instantâneas)
         AudioStreamManager.startSpeakerServer(applicationContext)
         AudioStreamManager.startMicServer(applicationContext)
-        // activeResources permanece vazio até que um cliente realmente inicie o streaming
-        updateStatusNotification()
+        // Sem notificação fixa enquanto não houver streaming ou recurso ativo
+        stopForegroundNotification()
     }
 
     private fun restoreGoodLockModules() {
@@ -78,7 +77,12 @@ class AdbSentinelService : Service() {
             null, "", "com.mateuscelestino.adbsentinel.START_SERVERS" -> {
                 AudioStreamManager.startSpeakerServer(applicationContext)
                 AudioStreamManager.startMicServer(applicationContext)
-                updateStatusNotification()
+                if (activeResources.isEmpty()) {
+                    startForegroundSafely("AeroSentinel")
+                    stopForegroundNotification()
+                } else {
+                    updateStatusNotification()
+                }
             }
             ACTION_REQUEST_RESOURCE, ACTION_START_RESOURCE -> {
                 // Inicia imediatamente sem bloquear em caixas de diálogo
@@ -167,16 +171,26 @@ class AdbSentinelService : Service() {
 
     private fun updateStatusNotification() {
         if (activeResources.isEmpty()) {
-            val isAdbOn = try { AdbSystemController.isWirelessAdbEnabled(this) } catch (e: Exception) { false }
-            if (isAdbOn) {
-                updateNotification("AeroSentinel: Pronto (Aguardando Mac)")
-            } else {
-                updateNotification("AeroSentinel: Em espera (Desconectado)")
-            }
+            stopForegroundNotification()
         } else {
             val list = activeResources.joinToString(", ")
-            updateNotification("🟢 Áudio Ativo no Mac ($list)")
+            startForegroundSafely("🟢 Áudio Ativo no Mac ($list)")
         }
+    }
+
+    private fun stopForegroundNotification() {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                stopForeground(STOP_FOREGROUND_REMOVE)
+            } else {
+                @Suppress("DEPRECATION")
+                stopForeground(true)
+            }
+        } catch (ignored: Exception) {}
+        try {
+            val manager = getSystemService(NotificationManager::class.java)
+            manager.cancel(NOTIFICATION_ID)
+        } catch (ignored: Exception) {}
     }
 
     private fun startForegroundSafely(text: String) {
@@ -207,11 +221,9 @@ class AdbSentinelService : Service() {
 
     fun onAdbToggled(enabled: Boolean) {
         if (enabled) {
-            updateNotification("AeroSentinel: Conexão Wireless Ativa")
             AdbLogStreamer.startStreaming(this)
-        } else {
-            updateNotification("AeroSentinel: Wireless ADB Pausado")
         }
+        updateStatusNotification()
     }
 
     private fun startMonitoring() {
@@ -234,7 +246,9 @@ class AdbSentinelService : Service() {
                             lastEnabledState = false
                             lastConnectedIp = null
                             AdbSocketTracker.clearActiveConnectionsCache()
-                            updateNotification("AeroSentinel: Sistema ADB Pausado")
+                            if (activeResources.isEmpty()) {
+                                stopForegroundNotification()
+                            }
                         }
                     } else {
                         val connections = AdbSocketTracker.scanActiveConnections(this@AdbSentinelService, forceRefresh = true)
@@ -246,7 +260,9 @@ class AdbSentinelService : Service() {
                                 lastConnectedIp = currentIp
                                 lastEnabledState = true
                                 recordConnectionHistory(established)
-                                updateNotification("Conexão Mac: $currentIp (Áudio: ${if (activeResources.isEmpty()) "OFF" else activeResources.joinToString()})")
+                                if (activeResources.isNotEmpty()) {
+                                    updateNotification("Conexão Mac: $currentIp (Áudio: ${activeResources.joinToString()})")
+                                }
                             }
                         } else if (lastConnectedIp != null || lastEnabledState != true) {
                             lastConnectedIp = null

@@ -9,21 +9,10 @@ import android.util.Log
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
         val action = intent?.action
-        Log.i("BootReceiver", "Broadcast recebido: $action. Restaurando ecossistema e Good Lock...")
+        Log.i("BootReceiver", "Broadcast recebido: $action. Restaurando Good Lock sem fixar notificação...")
 
-        // 1. Inicia o serviço AdbSentinelService
-        try {
-            val serviceIntent = Intent(context, AdbSentinelService::class.java).apply {
-                this.action = "com.mateuscelestino.adbsentinel.START_SERVERS"
-            }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                context.startForegroundService(serviceIntent)
-            } else {
-                context.startService(serviceIntent)
-            }
-        } catch (e: Exception) {
-            Log.e("BootReceiver", "Erro ao iniciar serviço no boot: ${e.message}")
-        }
+        // Não inicia AdbSentinelService em foreground no boot para evitar ícone fixo sem conexão ativa.
+        // O MacAeroHub inicia os recursos sob demanda via ADB (START_RESOURCE).
 
         // 2. Garante módulos Good Lock habilitados sem abrir telas na cara do usuário
         Thread {

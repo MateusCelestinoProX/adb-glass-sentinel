@@ -1,16 +1,16 @@
-# Graph Report - adb-glass-sentinel  (2026-11-19)
+# Graph Report - adb-glass-sentinel  (2026-12-04)
 
 ## Corpus Check
-- 20 files · ~454,560 words
+- 20 files · ~454,543 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 879 nodes · 1733 edges · 56 communities (32 shown, 21 thin omitted)
+- 880 nodes · 1738 edges · 55 communities (30 shown, 22 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 36 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `3076953b`
+- Built from commit: `3536c0ff`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -22,10 +22,9 @@
 - U
 - AdbLogStreamer
 - tn
-- .multiply
 - V
 - it
-- K
+- br
 - .z
 - pt
 - zt
@@ -79,7 +78,7 @@
 7. `resize()` - 29 edges
 8. `AndroidBridge` - 27 edges
 9. `ks` - 25 edges
-10. `AdbSentinelService` - 24 edges
+10. `AdbSentinelService` - 25 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `MainActivity` --references--> `AdbSentinelService`  [EXTRACTED]
@@ -88,7 +87,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (56 total, 21 thin omitted)
+## Communities (55 total, 22 thin omitted)
 
 ### Community 0 - "_"
 Cohesion: 0.04
@@ -103,8 +102,8 @@ Cohesion: 0.09
 Nodes (7): ar, dr(), kt(), mr, pr(), Ut(), yr
 
 ### Community 4 - "U"
-Cohesion: 0.05
-Nodes (16): ai(), di(), gi(), hi(), ii(), li(), mi(), ni() (+8 more)
+Cohesion: 0.04
+Nodes (19): ai(), ci(), di(), _e(), gi(), hi(), ii(), li() (+11 more)
 
 ### Community 5 - "AdbLogStreamer"
 Cohesion: 0.23
@@ -113,10 +112,6 @@ Nodes (4): AdbLogStreamer, AdbShellCommandEvent, Context, ParsedTimestampInfo
 ### Community 6 - "tn"
 Cohesion: 0.14
 Nodes (7): fr(), A(), E(), m(), p(), ns(), tn
-
-### Community 10 - "K"
-Cohesion: 0.19
-Nodes (3): br, K, kr
 
 ### Community 11 - ".z"
 Cohesion: 0.07
@@ -206,10 +201,6 @@ Nodes (7): As(), en, gr, q, sn, Vr(), ze
 Cohesion: 0.17
 Nodes (4): Ds(), on, un, W
 
-### Community 44 - ".getRenderList"
-Cohesion: 0.18
-Nodes (3): ci(), nr, zr
-
 ### Community 46 - "l"
 Cohesion: 0.21
 Nodes (7): be(), gt, nn(), rn, l(), h(), l()
@@ -221,16 +212,16 @@ Nodes (3): cr, Ee(), ki()
 ## Knowledge Gaps
 - **40 isolated node(s):** `adb_sentinel_daemon.sh script`, `fe`, `pe`, `Ei`, `J` (+35 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 204 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **21 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **22 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `_` connect `_` to `ks`, `ar`, `U`, `tn`, `.multiply`, `V`, `it`, `K`, `.z`, `pt`, `zt`, `.x`, `sr`, `ke`, `le`, `.addAttribute`, `.sub`, `ct`, `zs`, `vt`, `oe`, `ue`, `.copy`, `shaders.js`, `q`, `W`, `.getRenderList`, `l`, `rr`, `.update`, `ji`, `.intersectMeshes`, `St`, `.draw`, `Fs`, `.constructor`, `De`, `.copy`, `qi`?**
-  _High betweenness centrality (0.406) - this node is a cross-community bridge._
+- **Why does `_` connect `_` to `ks`, `ar`, `U`, `tn`, `V`, `it`, `br`, `.z`, `pt`, `zt`, `.x`, `sr`, `ke`, `le`, `.addAttribute`, `.sub`, `ct`, `zs`, `vt`, `oe`, `ue`, `.copy`, `shaders.js`, `q`, `W`, `.getRenderList`, `l`, `rr`, `.update`, `ji`, `.intersectMeshes`, `St`, `.draw`, `Fs`, `.constructor`, `De`, `.copy`, `qi`?**
+  _High betweenness centrality (0.405) - this node is a cross-community bridge._
 - **Why does `V` connect `V` to `_`, `.copy`, `shaders.js`, `zt`, `l`, `sr`, `ji`, `.intersectMeshes`, `.sub`, `De`, `qi`?**
-  _High betweenness centrality (0.038) - this node is a cross-community bridge._
-- **Why does `ks` connect `ks` to `_`, `shaders.js`, `q`, `K`, `.getRenderList`, `.x`, `.update`?**
+  _High betweenness centrality (0.037) - this node is a cross-community bridge._
+- **Why does `ks` connect `ks` to `_`, `shaders.js`, `br`, `q`, `.getRenderList`, `.x`, `.update`?**
   _High betweenness centrality (0.035) - this node is a cross-community bridge._
 - **What connects `adb_sentinel_daemon.sh script`, `fe`, `pe` to the rest of the system?**
   _40 weakly-connected nodes found - possible documentation gaps or missing edges._
